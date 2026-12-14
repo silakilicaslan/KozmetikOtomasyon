@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Duskino — Kozmetik Mağaza Otomasyonu</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,
+600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="splash-screen" class="screen active">
+    <div class="splash-card">
+      <img id="splash-img" src="assets/splash.jpg" alt="Duskino"
+           onerror="this.style.display='none'; document.getElementById('splash-fallback').style.display='flex';" />
+      <div id="splash-fallback" class="splash-fallback">
+        <img src="assets/logo.png" alt="Duskino Logo" class="duskino-seal">
+        <h1>DUSKINO</h1>
+        <p>Luxury Beauty & Cosmetics</p>
+      </div>
+      <div class="loader-wrap">
+        <div class="loader-bar"></div>
+      </div>
+      <span class="loader-text">Duskino mağazası hazırlanıyor...</span>
+    </div>
+  </div>
+
+  <!-- 2. GİRİŞ SEÇİM VE OTURUM EKRANI -->
+  <div id="auth-screen" class="screen">
+    <div class="app-shell">
+      <div class="auth-header">
+        <img src="assets/logo.png" alt="Duskino Logo" class="duskino-seal">
+        
+        <h2>Hoş Geldiniz</h2>
+        <p>Devam etmek için giriş türünüzü seçin</p>
+      </div>
+
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="switchAuthRole('musteri')">Müşteri Girişi</button>
+        <button class="role-tab" onclick="switchAuthRole('yonetici')">Yönetici Girişi</button>
+      </div>
+
+      <!-- Müşteri Giriş & Kayıt -->
+      <div id="auth-musteri-box" class="auth-box">
+        <div class="sub-tabs">
+          <button id="tab-btn-login" class="sub-tab active" onclick="switchMusteriAuthMode('login')">Giriş Yap</button>
+          <button id="tab-btn-register" class="sub-tab" onclick="switchMusteriAuthMode('register')">Kayıt Ol</button>
+        </div>
+
+        <form id="form-musteri-login" onsubmit="handleMusteriLogin(event)">
+          <div class="form-group">
+            <label>Telefon Numarası veya E-posta</label>
+            <input type="text" id="login-kimlik" placeholder="05xx... veya ornek@mail.com" required />
+          </div>
+          <div class="form-group">
+            <label>Şifre</label>
+            <input type="password" id="login-sifre" placeholder="Şifrenizi girin" required />
+          </div>
+          <button type="submit" class="btn-primary full">Giriş Yap</button>
+        </form>
+
+        <form id="form-musteri-register" class="hidden" onsubmit="handleMusteriRegister(event)">
+            <div class="register-columns">
+    <div class="register-col-left">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>İsim</label>
+              <input type="text" id="reg-ad" required />
+            </div>
+            <div class="form-group">
+              <label>Soyisim</label>
+              <input type="text" id="reg-soyad" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Telefon Numarası</label>
+            <input type="text" id="reg-telefon" placeholder="05xx xxx xx xx" required />
+          </div>
+          <div class="form-group">
+            <label>E-posta</label>
+            <input type="email" id="reg-email" placeholder="ornek@mail.com" required />
+          </div>
+          <div class="form-group">
+            <label>Teslimat Adresi</label>
+            <textarea id="reg-adres" rows="2" placeholder="Açık adresiniz..." required></textarea>
+          </div>
+          </div>
+          <div class="register-col-right">
+          <div class="card-section-box">
+            <div class="card-section-title">Ödeme Kartı Bilgileri (Hızlı Ödeme İçin Kaydedilir)</div>
+            <div class="form-group">
+              <label>Kart Üzerindeki İsim</label>
+              <input type="text" id="reg-kart-sahibi" placeholder="Ad Soyad" required />
+            </div>
+            <div class="form-group">
+              <label>Kart Numarası (16 Hane)</label>
+              <input type="text" id="reg-kart-no" maxlength="19" placeholder="1234 5678 9012 3456" oninput="formatCardInput(this)" required />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Son Kullanma (aa/yy)</label>
+                <input type="text" id="reg-kart-skt" maxlength="5" placeholder="12/29" oninput="formatExpiryInput(this)" required />
+              </div>
+              <div class="form-group">
+                <label>cvv</label>
+                <input type="password" id="reg-kart-cvv" maxlength="4" placeholder="123" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Hesap Şifresi</label>
+            <input type="password" id="reg-sifre" required />
+          </div>
+          </div>
+         </div>
+          <button type="submit" class="btn-primary full">Hesap Oluştur ve Giriş Yap</button>
+        </form>
+      </div>
+
+      <!-- Sabit 2 Yönetici Girişi -->
+      <div id="auth-yonetici-box" class="auth-box hidden">
+        <p class="info-note">Duskino yönetici kadrosu için özel kod ve şifre ile giriş yapın.</p>
+        <form onsubmit="handleYoneticiLogin(event)">
+          <div class="form-group">
+            <label>Yönetici Seçimi</label>
+            <select id="admin-kod">
+              <option value="yonetici1">Sıla Kılıçaslan (yonetici1)</option>
+              <option value="yonetici2">Zeynep Alişan (yonetici2)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Yönetici Şifresi</label>
+            <input type="password" id="admin-sifre" placeholder="Özel şifreniz" required />
+          </div>
+          <button type="submit" class="btn-primary full">Yönetici Paneline Gir</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MÜŞTERİ UYGULAMASI -->
+  <div id="customer-screen" class="screen">
+    <div class="app-shell customer-shell">
+
+     <header class="desktop-topbar">
+        <div class="desktop-topbar-inner">
+          <button id="nav-home" class="brand-home-btn nav-item active" onclick="switchCustomerTab('home')" type="button">
+            <img src="assets/logo.png" alt="Duskino Logo" class="topbar-logo" />
+            <span class="mini-brand">DUSKINO</span>
+          </button>
+
+          <div class="search-banner" onclick="openSearchView()">
+            <span class="search-placeholder">Ürün veya marka ara...</span>
+            <svg class="search-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="nav-profile" class="topbar-action-btn nav-item" onclick="switchCustomerTab('profile')" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span class="action-text">
+                <small>Hoş geldiniz</small>
+                <strong id="customer-name-text">Müşteri</strong>
+              </span>
+            </button>
+
+            <button id="nav-cart" class="topbar-action-btn nav-item" onclick="switchCustomerTab('cart')" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              <span class="action-text">
+                <strong>Sepetim</strong>
+              </span>
+              <span id="nav-cart-badge" class="nav-badge hidden">0</span>
+            </button>
+            <button id="theme-toggle-btn" class="topbar-action-btn" onclick="toggleTheme()" type="button" title="Temayı Değiştir">
+              <svg id="theme-icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+              <svg id="theme-icon-sun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <span class="action-text">
+                <strong id="theme-label-text">Koyu Mod</strong>
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- SAYFA: ANASAYFA -->
+      <div id="view-home" class="customer-view active">
+
+        <!-- Kayan Reklam Alanı -->
+        <div class="carousel-wrapper">
+          <div id="carousel-track" class="carousel-track"></div>
+          <button class="carousel-btn prev" onclick="moveSlide(-1)">‹</button>
+          <button class="carousel-btn next" onclick="moveSlide(1)">›</button>
+          <div id="carousel-dots" class="carousel-dots"></div>
+        </div>
+
+        <div class="section-title-row">
+          <h3>En Çok Satanlar</h3>
+          <span class="badge-pill">15 İkon Ürün</span>
+        </div>
+
+        <div id="home-products" class="product-list-vertical"></div>
+      </div>
+
+      <!-- SAYFA: ARAMA -->
+      <div id="view-search" class="customer-view">
+        <div class="top-bar-simple">
+          <button class="icon-btn" onclick="switchCustomerTab('home')">←</button>
+          <input type="text" id="quick-search-input" placeholder="Yazarak ara veya aşağıdan seç..."
+                 oninput="handleQuickSearchInput()" />
+        </div>
+
+        <div class="search-mode-buttons">
+          <button id="btn-mode-urun" class="mode-btn active" onclick="setSearchMode('urun')">ÜRÜN ARA</button>
+          <button id="btn-mode-marka" class="mode-btn" onclick="setSearchMode('marka')">MARKA ARA</button>
+        </div>
+
+        <div id="search-list-container" class="search-choice-list"></div>
+
+        <div id="search-results-area" class="hidden">
+          <div class="results-header">
+            <button class="btn-link" onclick="backToSearchChoices()">‹ Listeye Dön</button>
+            <strong id="search-results-title">Sonuçlar</strong>
+          </div>
+          <div id="search-products" class="product-list-vertical"></div>
+        </div>
+      </div>
+
+      <!-- SAYFA: SEPETİM -->
+      <div id="view-cart" class="customer-view">
+        <div class="cart-header">
+          <div class="cart-title-center">
+            <strong>Sepetiniz</strong>
+            <span id="cart-count-subtitle">0 Ürün</span>
+          </div>
+          <button class="btn-clear-all" onclick="clearCart()">TÜMÜNÜ SİL</button>
+        </div>
+
+        <div id="cart-items-container" class="cart-items"></div>
+
+        <div id="cart-coupon-row" class="coupon-bar hidden">
+          <input type="text" id="coupon-input" placeholder="Kupon Kodu Ekle (ör: DUSKINO20)" />
+          <button class="btn-coupon" onclick="applyCoupon()">Uygula</button>
+        </div>
+        <div id="coupon-applied-info" class="coupon-applied hidden"></div>
+
+        <div id="cart-checkout-bar" class="checkout-bar hidden">
+          <div class="checkout-summary">
+            <span id="checkout-selected-count">0 Ürün Seçildi</span>
+            <span id="checkout-old-total" class="old-price hidden"></span>
+            <strong id="checkout-final-total">0,00 TL</strong>
+          </div>
+          <button class="btn-checkout" onclick="openCheckoutConfirmModal()">ALIŞVERİŞİ TAMAMLA</button>
+        </div>
+      </div>
+
+      <!-- SAYFA: PROFİLİM -->
+      <div id="view-profile" class="customer-view">
+        <div class="profile-top">
+          <h3>Profilim</h3>
+          <button class="btn-logout-small" onclick="logout()">Çıkış Yap</button>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-card-head">
+            <strong id="prof-fullname">Ad Soyad</strong>
+            <button class="btn-link" onclick="toggleProfileEdit()">Bilgilerimi Güncelle</button>
+          </div>
+          <div id="profile-readonly" class="profile-info-lines"></div>
+          <form id="profile-edit-form" class="hidden" onsubmit="saveProfile(event)">
+            <div class="grid-2">
+              <input type="text" id="edit-ad" placeholder="İsim" required />
+              <input type="text" id="edit-soyad" placeholder="Soyisim" required />
+            </div>
+            <input type="text" id="edit-telefon" placeholder="Telefon" required />
+            <input type="email" id="edit-email" placeholder="E-posta" required />
+            <textarea id="edit-adres" rows="2" placeholder="Adres" required></textarea>
+
+            <div class="card-section-box">
+              <div class="card-section-title">Kayıtlı Kartı Değiştir (İsteğe Bağlı)</div>
+              <input type="text" id="edit-kart-sahibi" placeholder="Kart Üzerindeki İsim" />
+              <input type="text" id="edit-kart-no" maxlength="19" placeholder="Yeni Kart No (değişmeyecekse boş bırakın)" oninput="formatCardInput(this)" />
+              <div class="grid-2">
+                <input type="text" id="edit-kart-skt" maxlength="5" placeholder="AA/YY" oninput="formatExpiryInput(this)" />
+                <input type="password" id="edit-kart-cvv" maxlength="4" placeholder="CVV" />
+              </div>
+            </div>
+            <div class="card-section-box">
+              <div class="card-section-title">Şifre Değiştir (İsteğe Bağlı)</div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <input type="password" id="edit-yeni-sifre" placeholder="Yeni şifre (değişmeyecekse boş bırakın)" style="margin-bottom: 0; flex: 1;" />
+                <button type="button" class="btn-sm" onclick="toggleEditPasswordVisibility(this)" style="height: 40px; padding: 0 12px;">👁 Göster</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary full">Değişiklikleri Kaydet</button>
+          </form>
+        </div>
+
+        <div class="profile-tabs">
+          <button class="p-tab active" onclick="switchProfileTab('aktif', this)">Aktif Siparişler</button>
+          <button class="p-tab" onclick="switchProfileTab('gecmis', this)">Geçmiş Siparişler</button>
+          <button class="p-tab" onclick="switchProfileTab('favori', this)">Favorilerim</button>
+        </div>
+
+        <div id="profile-tab-content" class="profile-tab-content"></div>
+      </div>
+
+      <footer style="width: 100%; margin-top: 40px; padding: 14px 20px; border-top: 1px solid rgba(217, 167, 194, 0.25); text-align: center; font-size: 11px; color: #C9B6C6; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+  <span><strong style="color: #D4B483; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13px; letter-spacing: 0.8px;">DUSKINO</strong> Kozmetik</span>
+  <span style="opacity: 0.4;">•</span>
+  <span>Bize Ulaşın: <a href="mailto:destek@duskino.com" style="color: #D9A7C2; text-decoration: none;">destek@duskino.com</a></span>
+  <span style="opacity: 0.4;">•</span>
+  <span>0850 240 00 00</span>
+  <span style="opacity: 0.4;">•</span>
+  <span>© 2026 Tüm Hakları Saklıdır</span>
+</footer>
+
+    </div>
+  </div>
+
+<!-- 4. YÖNETİCİ PANELİ -->
+  <div id="admin-screen" class="screen">
+    <div class="app-shell customer-shell">
+      <header class="desktop-topbar">
+        <div class="desktop-topbar-inner admin-topbar-inner">
+          <div class="admin-brand-group">
+         <img src="assets/logo.png" alt="Duskino Logo" class="topbar-logo" />
+         <span class="mini-brand">DUSKINO — Yönetici Paneli</span>
+       </div>
+
+          <div class="admin-user-center">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span id="admin-welcome-name">Yönetici</span>
+          </div>
+
+          <div class="admin-topbar-right">
+            <button class="btn-admin-logout" onclick="logout()" type="button">Çıkış Yap</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="admin-main-container">
+        <div class="admin-shell">
+        <div class="admin-nav" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+            <button class="a-tab active" style="padding: 11px 8px; font-size: 13px; white-space: nowrap;" onclick="switchAdminTab('ozet', this)">Genel Bakış</button>
+            <button class="a-tab" style="padding: 11px 8px; font-size: 13px; white-space: nowrap;" onclick="switchAdminTab('urunler', this)">Ürün &amp; Ton / Stok Yönetimi</button>
+            <button class="a-tab" style="padding: 11px 8px; font-size: 13px; white-space: nowrap;" onclick="switchAdminTab('siparisler', this)">Sipariş Yönetimi</button>
+            <button class="a-tab" style="padding: 11px 8px; font-size: 13px; white-space: nowrap;" onclick="switchAdminTab('kuponlar', this)">Kupon Yönetimi</button>
+            <button class="a-tab" style="padding: 11px 8px; font-size: 13px; white-space: nowrap;" onclick="switchAdminTab('musteriler', this)">Müşteriler</button>
+          </div>
+          <div id="admin-content" class="admin-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TON SEÇİM POP-UP PENCERESİ -->
+  <div id="tone-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 680px; width: 92%; padding: 24px; position: relative;">
+      <button class="close-x" onclick="closeToneModal()" style="position: absolute; top: 18px; right: 18px;">X</button>
+      
+      <div style="display: flex; gap: 24px; align-items: stretch; flex-wrap: wrap;">
+        <!-- Sol Sütun: Büyük Ürün Görseli -->
+        <div id="modal-img-wrapper" style="flex: 0 0 230px; min-height: 240px; background: #fff; border: 1px solid #eadde7; border-radius: 14px; display: flex; align-items: center; justify-content: center; padding: 14px; margin: 0 auto;">
+          <img id="modal-product-img" src="" alt="Ürün Görseli" style="max-width: 100%; max-height: 220px; object-fit: contain; display: none;" />
+        </div>
+
+        <!-- Sağ Sütun: Ürün Bilgileri ve Ton Seçimi -->
+        <div style="flex: 1; min-width: 240px; display: flex; flex-direction: column; justify-content: space-between; padding-right: 16px;">
+          <div>
+            <small id="modal-brand" style="display: block; text-transform: uppercase; letter-spacing: 0.8px; color: #766272; font-weight: 600;">Marka</small>
+            <h4 id="modal-product-name" style="margin: 4px 0 8px 0; font-size: 19px; line-height: 1.3;">Ürün Adı</h4>
+            <div class="modal-price" id="modal-product-price" style="margin: 0 0 14px 0;">0,00 TL</div>
+            
+            <p class="modal-label" style="margin-bottom: 8px;">Mevcut Tonlar (Lütfen bir ton seçin):</p>
+            <div id="modal-tones-grid" class="tones-grid"></div>
+            <div id="modal-selected-tone-info" class="selected-tone-info" style="margin-top: 10px;">Bir ton seçiniz</div>
+          </div>
+
+          <button id="modal-add-btn" class="btn-primary full" onclick="confirmAddToneToCart()" disabled style="margin-top: 16px;">
+            Seçili Tonu Sepete Ekle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÖDEME ONAY & 3D DOĞRULAMA KODU PENCERESİ -->
+  <div id="payment-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <!-- Adım 1: Sipariş & Kart Özeti -->
+      <div id="pay-step-review">
+        <div class="modal-head">
+          <div>
+            <small>DUSKINO GÜVENLİ ÖDEME</small>
+            <h4>Siparişi Onayla</h4>
+          </div>
+          <button class="close-x" onclick="closePaymentModal()">✕</button>
+        </div>
+
+        <div class="pay-summary-box">
+          <div class="pay-row"><span>Teslimat Adresi:</span><strong id="pay-adres"></strong></div>
+          <div class="pay-row"><span>Kayıtlı Kart:</span><strong id="pay-kart"></strong></div>
+          <div class="pay-row"><span>Kart Sahibi:</span><strong id="pay-kart-sahibi"></strong></div>
+          <div class="pay-row total-line"><span>Ödenecek Tutar:</span><strong id="pay-tutar"></strong></div>
+        </div>
+
+        <button class="btn-primary full" onclick="requestSmsCode()">Doğrulama Kodu Gönder ve Onayla</button>
+      </div>
+
+      <!-- Adım 2: SMS Kod Girişi -->
+      <div id="pay-step-code" class="hidden">
+        <div class="modal-head">
+          <div>
+            <small>3D SECURE DOĞRULAMA</small>
+            <h4>Doğrulama Kodunu Girin</h4>
+          </div>
+          <button class="close-x" onclick="closePaymentModal()">✕</button>
+        </div>
+
+        <p class="info-note" id="pay-code-desc">Kayıtlı telefonunuza gönderilen 6 haneli onay kodunu giriniz.</p>
+        <div class="form-group">
+          <label>6 Haneli Onay Kodu</label>
+          <input type="text" id="pay-code-input" maxlength="6" placeholder="______" style="text-align:center;font-size:20px;letter-spacing:6px;font-weight:700;" />
+        </div>
+        <button class="btn-primary full" onclick="verifyAndCreateOrder()">Kodu Doğrula ve Ödemeyi Tamamla</button>
+        <button class="btn-link full" style="margin-top:10px;text-align:center;" onclick="requestSmsCode()">Yeni Kod Gönder</button>
+      </div>
+
+      <!-- Adım 3: Siparişiniz Onaylandı Ekranı -->
+      <div id="pay-step-success" class="hidden success-box">
+        <div class="success-icon">✓</div>
+        <h3>Siparişiniz Onaylandı!</h3>
+        <p id="pay-success-detail">Siparişiniz başarıyla alındı ve hazırlanmak üzere işleme konuldu.</p>
+        <button class="btn-primary full" onclick="finishPaymentAndGoOrders()">Aktif Siparişlerime Git</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS BİLDİRİM BANNERI (Masaüstü 3D Kod Simülasyonu) -->
+  <div id="sms-banner" class="sms-banner hidden">
+    <div class="sms-head">
+      <strong>📩 Duskino 3D Doğrulama SMS</strong>
+      <button onclick="document.getElementById('sms-banner').classList.add('hidden')">✕</button>
+    </div>
+    <div class="sms-body">
+      Onay Kodunuz: <strong id="sms-code-display">000000</strong>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
+
